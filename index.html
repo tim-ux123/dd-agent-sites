@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能尽调 Agent · 交付站点总览</title>
+<style>
+:root{--bg:#F5F4EF;--card:#fff;--ink:#1A2430;--mut:#6B7683;--rule:#E2E5EA;--a:#1F5FA8;--a2:#B0561F;--gold:#C9A227;--serif:Georgia,"Times New Roman","Noto Serif SC","Songti SC",serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(1000px 460px at 70% -8%,rgba(31,95,168,.07),transparent),var(--bg);color:var(--ink);font:16px/1.7 "Microsoft YaHei",system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.wrap{max-width:1000px;width:100%}
+.eyebrow{font-size:.74rem;letter-spacing:.24em;color:var(--a2);font-weight:700}
+h1{font-family:var(--serif);font-size:2.2rem;margin:8px 0 6px}
+h1::after{content:"";display:block;width:52px;height:3px;background:var(--gold);margin-top:14px}
+.sub{color:var(--mut);font-size:.92rem;margin:14px 0 34px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+a.card{display:block;background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--a);border-radius:16px;padding:26px 24px;text-decoration:none;color:var(--ink);box-shadow:0 2px 6px rgba(26,36,48,.05),0 14px 36px -10px rgba(26,36,48,.12);transition:transform .18s,box-shadow .18s}
+a.card:nth-child(2){border-top-color:var(--a2)}a.card:nth-child(3){border-top-color:var(--gold)}
+a.card:hover{transform:translateY(-5px);box-shadow:0 4px 10px rgba(26,36,48,.08),0 24px 48px -12px rgba(26,36,48,.2)}
+.card .no{font-family:var(--serif);font-size:.8rem;color:var(--mut);letter-spacing:.15em}
+.card h2{font-family:var(--serif);font-size:1.28rem;margin:6px 0 10px}
+.card p{font-size:.86rem;color:var(--mut);line-height:1.65}
+.card .meta{margin-top:16px;font-size:.74rem;color:var(--a);letter-spacing:.05em}
+.foot{margin-top:40px;font-size:.78rem;color:var(--mut);border-top:1px solid var(--rule);padding-top:14px}
+</style></head><body><div class="wrap">
+<div class="eyebrow">DUE-DILIGENCE AGENT · DELIVERY PORTAL</div>
+<h1>智能尽调 Agent · 交付站点总览</h1>
+<p class="sub">担保圈穿透与关联方资金占用智能尽调系统（竞赛角色 B 交付物）。知识图谱 v0.3.0-w9：9 个真实监管案例 · 102 实体 · 160 条带证据关系 · 111 个可判定条款 · 301 题评测集。全部数据源为证监会及交易所公开监管文书。</p>
+<div class="grid">
+<a class="card" href="wiki/index.html"><div class="no">01 · KNOWLEDGE BASE</div><h2>尽调知识库 Wiki</h2><p>由 graph.json + standards.yaml 自动生成的词条站：案例 / 实体 / 法规三类词条，每条关系带处罚文书原文引句与条款锚，支持检索与词条互链。</p><div class="meta">128 词条 · 同源可重刷 →</div></a>
+<a class="card" href="skills/index.html"><div class="no">02 · SKILL LIBRARY</div><h2>尽调 Skill 库</h2><p>5 个核心 Skill（关联方穿透 / 担保圈穿透 / 资金占用 / 披露核验 / 报告评分）：六段结构、判定表、防幻觉铁律与真实案例示例。</p><div class="meta">条款零悬空 · 33/33 接口测试 →</div></a>
+<a class="card" href="kg-design/index.html"><div class="no">03 · GRAPH DESIGN</div><h2>知识图谱设计方案</h2><p>方法论报告：本体设计、抽取与融合管线、kg-mcp 接口规范、可交互力导向图谱（节点可拖拽、悬停看证据）。</p><div class="meta">含 102 节点交互图谱 →</div></a>
+</div>
+<div class="foot">维护：角色B（图谱与Skill开发）· 生成脚本 wiki_gen.py / build_site.py / export_storage.py 随仓库留档 · 2026-11-28</div>
+</div></body></html>

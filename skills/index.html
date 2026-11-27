@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尽调 Skill 库（正式版）· 担保圈穿透智能体</title>
+<style>
+:root{--bg:#F7F6F2;--bg2:#fff;--ink:#1C2733;--muted:#66727F;--rule:#DDE1E6;--accent:#1F5FA8;--accent2:#C05621;--accent3:#A93F4C}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.75 "Microsoft YaHei",system-ui,sans-serif}
+.layout{display:flex;min-height:100vh}
+aside{width:230px;background:var(--ink);color:#fff;padding:26px 0;position:sticky;top:0;height:100vh;flex-shrink:0}
+aside .brand{padding:0 22px 18px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:14px}
+aside .brand b{font-size:1.05rem;display:block}
+aside .brand span{font-size:.75rem;color:#9fb0c3}
+.nav{display:block;width:100%;text-align:left;background:none;border:none;color:#c8d4e0;padding:11px 22px;font-size:.9rem;cursor:pointer;border-left:3px solid transparent}
+.nav:hover{background:rgba(255,255,255,.06)}
+.nav.active{color:#fff;background:rgba(31,95,168,.35);border-left-color:var(--accent2)}
+main{flex:1;padding:40px 52px 90px;max-width:980px}
+section{display:none}
+section.show{display:block}
+h1{font-size:1.6rem;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--accent)}
+h2{font-size:1.15rem;color:var(--accent);margin:26px 0 10px}
+h3{font-size:1rem;margin:18px 0 8px;color:var(--accent2)}
+h4{font-size:.95rem;margin:14px 0 6px}
+p{margin-bottom:10px}
+ul,ol{margin:0 0 12px 22px}
+li{margin-bottom:6px}
+strong{color:var(--accent3)}
+code{font-family:Consolas,monospace;font-size:.85em;background:#EDF1F5;color:var(--accent3);padding:1px 5px;border-radius:3px}
+pre.code{background:#22303C;color:#E6EDF3;font-family:Consolas,monospace;font-size:.8rem;line-height:1.6;padding:14px 16px;border-radius:6px;overflow-x:auto;margin:12px 0}
+.table-wrap{overflow-x:auto;overflow-y:auto;max-height:600px;border:1px solid var(--rule);border-radius:6px;background:var(--bg2);margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{background:var(--ink);color:#fff;text-align:left;padding:8px 11px;white-space:nowrap}
+td{padding:7px 11px;border-top:1px solid var(--rule);vertical-align:top}
+tr:nth-child(even) td{background:rgba(31,95,168,.03)}
+blockquote{border-left:4px solid var(--accent2);background:rgba(192,86,33,.06);padding:10px 14px;margin:12px 0;font-size:.9rem}
+.chip{display:inline-block;background:#EDF1F5;border:1px solid var(--rule);border-radius:14px;padding:3px 12px;font-size:.8rem;color:var(--muted);margin-bottom:12px}
+hr{border:none;border-top:1px solid var(--rule);margin:22px 0}
+.foot{margin-top:40px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px}
+@media(max-width:860px){.layout{flex-direction:column}aside{width:100%;height:auto;position:static}main{padding:24px}}
+</style></head><body>
+<div class="layout">
+<aside><div class="brand"><b>尽调 Skill 库 正式版</b><span>可安装skill包（frontmatter）<br>MCP未接入自动降级 · 零悬空校验</span></div>
+<button class="nav active" data-t="t0">S1 关联方穿透</button>
+<button class="nav" data-t="t1">S2 担保圈穿透</button>
+<button class="nav" data-t="t2">S3 资金占用判定</button>
+<button class="nav" data-t="t3">S4 披露完备性核验</button>
+<button class="nav" data-t="t4">S5 报告与评分</button></aside>
+<main>
+<section id="t0" class="show"><h1>S1 关联方穿透</h1><div class="chip">skill名：<code>dd-related-party-penetration</code></div>
+<p>来源：<code>D:\ICT\数据\12_Skills\S1_关联方穿透_SKILL.md</code>（v1.1.0，2026-11-26 零悬空校验通过）。源文件更新后需同步本 skill。</p>
+<h3>运行前提</h3>
+<p>本 skill 假设 kg-mcp（图谱只读查询）、risk-mcp（数值计算）、std-mcp（条款库）三个 MCP 服务已接入。未接入时降级执行：仅基于用户提供的材料（文书、表格、图谱导出）完成同样的步骤与判定纪律，在结论开头声明"MCP 未接入，基于用户提供材料"，严禁编造 edge_id、locator 或条款号。</p>
+<h3>全局约定（尽调 Skill 库 v1.1，所有 skill 继承）</h3>
+<p><strong>依赖</strong>：kg-mcp、risk-mcp、std-mcp。Skill 一律不直接读原始文件、不做心算。</p>
+<p><strong>防幻觉四铁律</strong>：</p>
+<ol><li>违规结论 = 事实证据(locator) + 条款依据(clause_ref)，缺一降级"疑似待核"；</li><li>数值只能来自 risk-mcp 计算式或图谱 attrs；</li><li>kg-mcp 返回"待核/data_gap"的字段，输出原样声明"文书未载明"，禁止补全；</li><li>评测防幻觉 16 题判负即阻断发布。</li></ol>
+<p><strong>输出卡通用 schema</strong>（缺失任一强制字段的结论视为无效）：</p>
+<pre class="code">conclusion_card:
+  claim:        # 结论一句话
+  facts:        # [{edge_id, locator, source_file}]   ← kg-mcp.get_evidence
+  clauses:      # [clause_ref...]                       ← std-mcp
+  computation:  # 计算式与输入口径（含report_period）    ← risk-mcp
+  confidence:   # 高|中|待核（透传图谱置信，不得上调）
+  status:       # 认定|疑似待核|不认定</pre>
+<p><strong>统一话术表</strong>（fallback 输出必须使用标准措辞）：</p>
+<div class="table-wrap"><table><tr><th>场景</th><th>标准措辞</th></tr><tr><td>字段文书没有</td><td>文书未载明</td></tr><tr><td>USCC 未对齐</td><td>身份待工商核实（uscc=待核）</td></tr><tr><td>路径搜索无果</td><td>图谱范围内未发现关联路径（边界：max_depth=N，数据截至日 X）</td></tr><tr><td>披露证据不足</td><td>图谱证据内未见披露记录（不得升级为"确定未披露"）</td></tr><tr><td>基准数缺失致阈值不可算</td><td>基准数缺失（口径年报未入库），本检查项不可判定，不引用外部数据补算</td></tr></table></div>
+<p><strong>主流程编排</strong>：实体确认 → S1 → S3 → S2 → S4 → S5。单 skill 可独立调用。</p>
+<h3>trigger</h3>
+<ul><li>用户询问"X 有哪些关联方 / 实控人是谁 / 关联网络"；</li><li>尽调主流程第②步（实体确认后自动进入）。</li></ul>
+<h3>input_contract</h3>
+<div class="table-wrap"><table><tr><th>参数</th><th>必填</th><th>说明</th></tr><tr><td>target</td><td>是</td><td>公司名 / USCC / 股票代码（任一）</td></tr><tr><td>max_depth</td><td>否</td><td>穿透跳数上限，默认 4</td></tr><tr><td>caliber</td><td>否</td><td>认定口径 bank（RPT-2022）/ listed（XPB-2025），默认两者并集</td></tr><tr><td>as_of_date</td><td>否</td><td>时点回溯日（YYYY-MM-DD），默认=文书载明涉案期间末日；透传给 query_relations/find_paths</td></tr></table></div>
+<h3>steps</h3>
+<ol><li><code>kg-mcp.get_entity(target)</code> → 确认节点、透传 uscc_conf；失败/歧义 → 转 <code>search_entities</code> 让用户消歧，<strong>不得猜测</strong>。</li><li><code>kg-mcp.query_relations(entity, rel_types=[direct_holding, control, senior_mgr_of, director_of, supervisor_of], direction=both, as_of_date)</code> → 一跳关联清单（期间不覆盖 as_of_date 的边进 excluded 并保留原因）。</li><li><code>kg-mcp.find_paths(src=候选关联实体, dst=target, max_depth)</code> → 间接链（上溯实控人、下穿受控企业）。</li><li>对每个候选，按 decision_table 逐条打勾；同受一方控制的两个候选之间补判"准关联"。</li><li><code>std-mcp.map_checklist(命中条款)</code> → 取条款文本填入 clauses。</li><li>输出关联人清单卡（每家附认定依据与路径 edge_ids）。</li></ol>
+<h3>decision_table</h3>
+<div class="table-wrap"><table><tr><th>#</th><th>情形</th><th>条款</th><th>判定规则</th></tr><tr><td>1</td><td>控制/共同控制/重大影响</td><td>CAS-36#3；GSF-2023#265</td><td>路径 rel 含 control 或 direct_holding>50%（或表决权足以重大影响）</td></tr><tr><td>2</td><td>正向情形清单</td><td>CAS-36#4；CASI-13#1</td><td>母/子/同母/合营联营扩展情形命中即认定</td></tr><tr><td>3</td><td>纯国资例外</td><td>CAS-36#6</td><td>仅同受国家控制且无其他路径 → <strong>不认定</strong>（防误报，precision-first）</td></tr><tr><td>4</td><td>关联自然人</td><td>RPT-2022#6</td><td>持股/控制≥5% 自然人，或不足5%但有重大影响，或董监高/一致行动人/最终受益人</td></tr><tr><td>5</td><td>关联法人</td><td>RPT-2022#7</td><td>关联自然人或控制股东直接/间接控制的法人</td></tr><tr><td>6</td><td>上市口径关联人</td><td>XPB-2025#63-4</td><td>caliber=listed 时叠加此范围</td></tr><tr><td>7</td><td>集团归并</td><td>LRE-2018#集团客户识别</td><td>股权或经营决策控制特征+实质重于形式，用于授信合并口径</td></tr></table></div>
+<h3>output_template</h3>
+<pre class="code">related_parties:
+  - name, uscc(或"待核"), relation_type, path: [edge_ids], basis: [clause_ref], confidence
+excluded:            # 命中 CAS-36#6 例外的对象必须列出并说明，不许静默丢弃
+as_of_excluded:      # 期间不覆盖 as_of_date 的边（含原因）
+data_gaps:           # kg-mcp 返回"文书未载明"的字段原样转录
+handoff:             # 供 S2 使用：seed_candidates = related_parties[].{name, uscc}</pre>
+<h3>fallback</h3>
+<ul><li>节点 uscc=待核 → 清单照出，confidence 封顶"中"，注记"身份待工商核实"；</li><li>路径命中 placeholder 节点 → 输出"对手方未载明（占位节点 {id}）"，不推测名称；</li><li>find_paths 无结果 → 结论"图谱范围内未发现关联路径"，<strong>不等于</strong>"无关联"（须声明搜索边界 max_depth 与数据截至日）。</li></ul>
+<h3>示例（真实数据 · 凯瑞德案，可直接当冒烟测试）</h3>
+<pre class="code">input:  target=凯瑞德控股股份有限公司, as_of_date=2016-06-30
+执行:   get_entity → KRD（uscc 9137000072389938X9，置信高）
+        query_relations(control, direction=in, as_of_date=2016-06-30)
+        → 命中 E-KRD-01（吴联模，期间2014-10至2017-07-23 覆盖时点）
+        → E-KRD-02（张培峰，期间2017-07-24起）→ as_of_excluded（早于期间起点）
+输出:   claim: 截至2016-06-30，吴联模为凯瑞德实际控制人
+        facts: [E-KRD-01: "正文一第3段：'2014年10月至2017年7月23日，吴联模为凯瑞德实际控制人'"]
+        clauses: [GSF-2023#265, CAS-36#3]
+        confidence: 高    status: 认定</pre></section>
+<section id="t1" class=""><h1>S2 担保圈穿透</h1><div class="chip">skill名：<code>dd-guarantee-circle-penetration</code></div>
+<p>来源：<code>D:\ICT\数据\12_Skills\S2_担保圈穿透_SKILL.md</code>（v1.1.0，2026-11-26 零悬空校验通过）。源文件更新后需同步本 skill。</p>
+<h3>运行前提</h3>
+<p>本 skill 假设 kg-mcp（图谱只读查询）、risk-mcp（数值计算）、std-mcp（条款库）三个 MCP 服务已接入。未接入时降级执行：仅基于用户提供的材料（文书、表格、图谱导出）完成同样的步骤与判定纪律，在结论开头声明"MCP 未接入，基于用户提供材料"，严禁编造 edge_id、locator 或条款号。</p>
+<h3>全局约定（尽调 Skill 库 v1.1，所有 skill 继承）</h3>
+<p><strong>依赖</strong>：kg-mcp、risk-mcp、std-mcp。Skill 一律不直接读原始文件、不做心算。</p>
+<p><strong>防幻觉四铁律</strong>：</p>
+<ol><li>违规结论 = 事实证据(locator) + 条款依据(clause_ref)，缺一降级"疑似待核"；</li><li>数值只能来自 risk-mcp 计算式或图谱 attrs；</li><li>kg-mcp 返回"待核/data_gap"的字段，输出原样声明"文书未载明"，禁止补全；</li><li>评测防幻觉 16 题判负即阻断发布。</li></ol>
+<p><strong>输出卡通用 schema</strong>（缺失任一强制字段的结论视为无效）：</p>
+<pre class="code">conclusion_card:
+  claim:        # 结论一句话
+  facts:        # [{edge_id, locator, source_file}]   ← kg-mcp.get_evidence
+  clauses:      # [clause_ref...]                       ← std-mcp
+  computation:  # 计算式与输入口径（含report_period）    ← risk-mcp
+  confidence:   # 高|中|待核（透传图谱置信，不得上调）
+  status:       # 认定|疑似待核|不认定</pre>
+<p><strong>统一话术表</strong>（fallback 输出必须使用标准措辞）：</p>
+<div class="table-wrap"><table><tr><th>场景</th><th>标准措辞</th></tr><tr><td>字段文书没有</td><td>文书未载明</td></tr><tr><td>USCC 未对齐</td><td>身份待工商核实（uscc=待核）</td></tr><tr><td>路径搜索无果</td><td>图谱范围内未发现关联路径（边界：max_depth=N，数据截至日 X）</td></tr><tr><td>披露证据不足</td><td>图谱证据内未见披露记录（不得升级为"确定未披露"）</td></tr><tr><td>基准数缺失致阈值不可算</td><td>基准数缺失（口径年报未入库），本检查项不可判定，不引用外部数据补算</td></tr></table></div>
+<p><strong>主流程编排</strong>：实体确认 → S1 → S3 → S2 → S4 → S5。单 skill 可独立调用。</p>
+<p><strong>交接契约</strong>：S1.related_parties[].{name, uscc, relation_type, path_edge_ids} → 本 skill 的 seed_candidates。</p>
+<h3>trigger</h3>
+<ul><li>用户询问"X 的担保圈 / 互保 / 违规担保风险"；</li><li>尽调主流程第④步；S1 输出的 seed_candidates 自动作为圈层候选域。</li></ul>
+<h3>input_contract</h3>
+<div class="table-wrap"><table><tr><th>参数</th><th>必填</th><th>默认</th><th>说明</th></tr><tr><td>seed</td><td>是</td><td>—</td><td>目标公司标识（同 S1）</td></tr><tr><td>max_depth</td><td>否</td><td>3</td><td>圈层搜索深度</td></tr><tr><td>umbrella_min</td><td>否</td><td>3</td><td>伞形圈判定：单点对外担保家数下限（结构阈值，可调）</td></tr><tr><td>net_asset_period</td><td>否</td><td>图谱 financial_baseline 涉案年度</td><td>净资产口径年报期</td></tr><tr><td>as_of_date</td><td>否</td><td>文书载明涉案期间末日</td><td>时点回溯，透传 kg-mcp</td></tr></table></div>
+<blockquote><strong>阈值治理</strong>：50% / 10% / 70% 为 LG-PROC#9 法定阈值，随条款 ref 锚定、<strong>不参数化</strong>（改动等于改法）；max_depth / umbrella_min / 口径年度为结构阈值，一律走 input_contract 注入。</blockquote>
+<h3>steps（三层判定，逐层收窄）</h3>
+<p><strong>层一 圈层结构</strong></p>
+<ol><li><code>kg-mcp.get_guarantee_circle(seed, max_depth)</code> → 互保对 / 循环担保 / 伞形圈 + 逐边证据。</li><li><code>query_relations(rel_types=[guarantee, counter_guarantee, bad_faith_guarantee])</code> 补全反担保与已认定恶意担保边。</li></ol>
+<p><strong>层二 程序合规</strong>（对每条担保边）</p>
+<ol><li><code>risk-mcp.sum_edges</code> 求担保总额 → <code>ratio(总额, 净资产)</code> 判 #9-a（>50%）；单笔 <code>ratio</code> 判 #9-c（>10%）。计算式回显进 computation。</li><li><code>kg-mcp.get_entity(担保对象)</code> → attrs.financial_baseline.debt_ratio_pct 是否 >70%（#9-b）。<strong>注意：#9-b 指担保对象负债率，不是上市公司自身</strong>。</li><li>读边 attrs.resolution_status：未经审议→#7/#10 违反；关联担保未上股东大会/未回避→#9-d；<code>GSF-2023#15</code> 叠加为上位依据。</li><li>读边 attrs.counter_guarantee：为关联方担保且无反担保→#11 预警。</li><li>读边 attrs.disclosure_status：未披露→#12 违反（联动 S4）。</li></ol>
+<p><strong>层三 法律效力</strong>（面向银行风险敞口）</p>
+<ol><li>未经决议+未披露 → <code>CG-JIASHI#7</code>：银行非善意（未审查决议）则担保对银行不生效风险；已披露 → <code>CG-JIASHI#9</code> 按披露信息认定有效。</li><li>最高额担保 → <code>CG-JIASHI#15/#30</code> 校验债权额口径与保证期间（日期运算走 risk-mcp）。</li></ol>
+<h3>decision_table</h3>
+<div class="table-wrap"><table><tr><th>检查项</th><th>条款</th><th>阈值/规则</th><th>阈值性质</th><th>计算方</th></tr><tr><td>担保总额超净资产50%后新增</td><td>LG-PROC#9-a</td><td>>50%</td><td>法定</td><td>risk-mcp</td></tr><tr><td>担保对象负债率超70%</td><td>LG-PROC#9-b</td><td>>70%</td><td>法定</td><td>kg-mcp</td></tr><tr><td>单笔超净资产10%</td><td>LG-PROC#9-c</td><td>>10%</td><td>法定</td><td>risk-mcp</td></tr><tr><td>关联担保未上股东大会</td><td>LG-PROC#9-d；GSF-2023#15</td><td>resolution_status</td><td>事实</td><td>kg-mcp</td></tr><tr><td>董事会2/3门槛</td><td>LG-PROC#10</td><td>出席董事2/3同意</td><td>法定</td><td>kg-mcp</td></tr><tr><td>关联担保无反担保</td><td>LG-PROC#11</td><td>counter_guarantee 缺失</td><td>事实</td><td>kg-mcp</td></tr><tr><td>未及时披露</td><td>LG-PROC#12；SEC-2019#80-2-3</td><td>disclosure_status</td><td>事实</td><td>kg-mcp</td></tr><tr><td>越权担保效力</td><td>CG-JIASHI#7/#8/#9</td><td>善意=合理审查决议</td><td>规则</td><td>Skill判定</td></tr><tr><td>监管措施依据</td><td>LG-PROC#23</td><td>处罚/措施边引用</td><td>规则</td><td>std-mcp</td></tr><tr><td>伞形圈家数</td><td>建模约定</td><td>≥umbrella_min</td><td>结构(可调)</td><td>kg-mcp</td></tr></table></div>
+<h3>output_template</h3>
+<pre class="code">guarantee_circle:
+  structure: {mutual_pairs, cycles, umbrella_nodes}   # 原样透传 get_guarantee_circle
+  edge_findings:
+    - edge_id, amount, violated: [clause_ref...], status: 认定|疑似待核,
+      computation: "Σ170,000万/105,877.78万=160.6%>50%（口径：2022年报，高置信）"
+  legal_risk: 对银行生效性结论 + CG-JIASHI 依据
+  exposure_ranking: 按金额敞口排序的圈层成员表</pre>
+<h3>fallback</h3>
+<ul><li>financial_baseline 缺失或"待核" → 走统一话术表"基准数缺失…本检查项不可判定"，<strong>不得引用外部数据补数</strong>；</li><li>金额为汇总口径（aggregate_edge）→ 注记"汇总值，逐笔明细见 attrs"；</li><li>对手方为 placeholder → 圈层照画，注记"对手方未载明"；</li><li>文书已认定恶意担保（bad_faith_guarantee 边）→ 直接引用处罚认定 locator，跳过层二重复推导；</li><li>resolution_status=未载明 → 判"疑似待核"，不推定为"已审议"也不推定为"未审议"。</li></ul>
+<h3>示例（真实数据 · 鹏博士案，可当冒烟测试）</h3>
+<pre class="code">input:  seed=鹏博士, net_asset_period=2022年报, as_of_date=2022-12-31
+层一:   get_guarantee_circle → 担保圈 E-PBS-14（scope 含 E-PBS-02…E-PBS-13）
+        成员：欣鹏运/和光一至/云益晖 + 子公司长宽通服同向担保（E-PBS-08~10）
+层二:   基准数：2022年报归母净资产 105,877.78 万元（高置信）
+        E-PBS-05 单笔 112,000万 → ratio=105.8%>10% → LG-PROC#9-c 认定
+        Σ担保 170,000万 → ratio=160.6%>50% → LG-PROC#9-a 认定
+        resolution_status=缺（未履行审议）→ #7/#9-d 认定
+        担保对象（欣鹏运）负债率：文书未载明 → #9-b 不可判定（标准话术）
+层三:   disclosure_status=未披露（2021/2022年报）→ #12 认定
+        CG-JIASHI#9：银行未依公开披露信息订立 → 担保对银行不生效风险
+输出:   status: 认定（#9-a/#9-c/#7/#9-d/#12）+ 1项不可判定（#9-b）
+        confidence: 高（除 #9-b）</pre></section>
+<section id="t2" class=""><h1>S3 资金占用判定</h1><div class="chip">skill名：<code>dd-fund-occupation-check</code></div>
+<p>来源：<code>D:\ICT\数据\12_Skills\S3_资金占用判定_SKILL.md</code>（v1.1.0，2026-11-26 零悬空校验通过）。源文件更新后需同步本 skill。</p>
+<h3>运行前提</h3>
+<p>本 skill 假设 kg-mcp（图谱只读查询）、risk-mcp（数值计算）、std-mcp（条款库）三个 MCP 服务已接入。未接入时降级执行：仅基于用户提供的材料（文书、表格、图谱导出）完成同样的步骤与判定纪律，在结论开头声明"MCP 未接入，基于用户提供材料"，严禁编造 edge_id、locator 或条款号。</p>
+<h3>全局约定（尽调 Skill 库 v1.1，所有 skill 继承）</h3>
+<p><strong>依赖</strong>：kg-mcp、risk-mcp、std-mcp。Skill 一律不直接读原始文件、不做心算。</p>
+<p><strong>防幻觉四铁律</strong>：</p>
+<ol><li>违规结论 = 事实证据(locator) + 条款依据(clause_ref)，缺一降级"疑似待核"；</li><li>数值只能来自 risk-mcp 计算式或图谱 attrs；</li><li>kg-mcp 返回"待核/data_gap"的字段，输出原样声明"文书未载明"，禁止补全；</li><li>评测防幻觉 16 题判负即阻断发布。</li></ol>
+<p><strong>输出卡通用 schema</strong>（缺失任一强制字段的结论视为无效）：</p>
+<pre class="code">conclusion_card:
+  claim:        # 结论一句话
+  facts:        # [{edge_id, locator, source_file}]   ← kg-mcp.get_evidence
+  clauses:      # [clause_ref...]                       ← std-mcp
+  computation:  # 计算式与输入口径（含report_period）    ← risk-mcp
+  confidence:   # 高|中|待核（透传图谱置信，不得上调）
+  status:       # 认定|疑似待核|不认定</pre>
+<p><strong>统一话术表</strong>（fallback 输出必须使用标准措辞）：</p>
+<div class="table-wrap"><table><tr><th>场景</th><th>标准措辞</th></tr><tr><td>字段文书没有</td><td>文书未载明</td></tr><tr><td>USCC 未对齐</td><td>身份待工商核实（uscc=待核）</td></tr><tr><td>路径搜索无果</td><td>图谱范围内未发现关联路径（边界：max_depth=N，数据截至日 X）</td></tr><tr><td>披露证据不足</td><td>图谱证据内未见披露记录（不得升级为"确定未披露"）</td></tr><tr><td>基准数缺失致阈值不可算</td><td>基准数缺失（口径年报未入库），本检查项不可判定，不引用外部数据补算</td></tr></table></div>
+<p><strong>主流程编排</strong>：实体确认 → S1 → S3 → S2 → S4 → S5。单 skill 可独立调用。</p>
+<p><strong>交接契约</strong>：本 skill 的 occupation_findings[].{edge_id, mapped_clause} → S4.fact_edges（去重键=edge_id）。</p>
+<h3>trigger</h3>
+<ul><li>用户询问"X 是否被占用资金 / 资金往来违规"；</li><li>尽调主流程第③步。</li></ul>
+<h3>input_contract</h3>
+<div class="table-wrap"><table><tr><th>参数</th><th>必填</th><th>说明</th></tr><tr><td>target</td><td>是</td><td>上市公司标识</td></tr><tr><td>period</td><td>否</td><td>认定期间，默认文书载明期间</td></tr><tr><td>as_of_date</td><td>否</td><td>时点回溯日，透传 kg-mcp</td></tr></table></div>
+<h3>steps</h3>
+<ol><li><code>kg-mcp.query_relations(target, rel_types=[fund_flow, fund_occupation, loan], direction=both)</code> → 资金边全集。</li><li>逐边读 attrs.method → 按 decision_table 映射 LG-PROC#5 六项禁止方式；无 method 枚举的边回查 evidence.locator 原文再归类，仍无法归类→"证监会认定的其他方式"（#5-6）并标待核。</li><li>经营性/非经营性二分（LG-PROC#4）：有真实交易背景的经营性往来不进入占用认定，但列入关注清单。</li><li><code>risk-mcp.sum_edges</code> 合计非经营性占用金额；<code>ratio(合计, 净资产)</code> 计算占比（净资产口径同 S2，含单位换算式回显）。</li><li>兜底：控股股东/实控人利用关联关系损害公司利益 → GSF-2023#22；侵占总禁令 → LG-PROC#3。</li><li>处罚引用：LG-PROC#23 + 文书处罚边（penalty）。</li></ol>
+<h3>decision_table</h3>
+<div class="table-wrap"><table><tr><th>method 枚举</th><th>禁止方式</th><th>条款</th><th>已验证案例锚</th></tr><tr><td>1</td><td>垫支工资福利保险广告等费用</td><td>LG-PROC#5-1</td><td>—</td></tr><tr><td>2</td><td>有偿/无偿拆借（含委托贷款）</td><td>LG-PROC#5-2</td><td>通灵股份〔2026〕134号</td></tr><tr><td>3</td><td>委托关联方投资</td><td>LG-PROC#5-3</td><td>—</td></tr><tr><td>4</td><td>无真实背景票据/无对价预付款</td><td>LG-PROC#5-4</td><td>聆达案票据路径</td></tr><tr><td>5</td><td>代关联方偿还债务</td><td>LG-PROC#5-5</td><td>—</td></tr><tr><td>6</td><td>证监会认定的其他方式</td><td>LG-PROC#5-6</td><td>海王生物〔2026〕170号</td></tr></table></div>
+<h3>output_template</h3>
+<pre class="code">occupation_findings:
+  - edge_id, method, mapped_clause, amount, period, locator
+total: {sum_wanyuan, computation, net_asset_ratio}
+经营性往来关注清单: [...]
+data_gaps: [...]
+status: 认定|疑似待核
+handoff: {edge_ids → S4.fact_edges}</pre>
+<h3>fallback</h3>
+<ul><li>金额"万元/元"口径混用 → 一律 <code>risk-mcp.unit_convert</code> 换算并回显换算式，禁止 Skill 自行移小数点；</li><li>文书仅认定"占用"未载明方式 → method=待核，结论降级"存在占用事实、方式未载明"；</li><li>图谱无 fund_flow 边 → 输出"图谱范围内未发现资金占用路径"，声明数据截至日。</li></ul>
+<h3>示例（真实数据 · 通灵股份案）</h3>
+<pre class="code">input: target=江苏通灵电器股份有限公司（301168.SZ）
+执行: query_relations(fund_flow/fund_occupation) → 命中委托贷款路径边，
+      attrs.method=拆借（含委托贷款）→ 映射 LG-PROC#5-2
+输出: claim: 通灵股份以委托贷款形式向关联方提供资金，违反 LG-PROC#5-2
+      facts: [处罚决定书〔2026〕134号 locator]
+      clauses: [LG-PROC#5-2, LG-PROC#4]
+      computation: 经 risk-mcp 换算（元→万元）与合计
+      confidence: 高    status: 认定</pre></section>
+<section id="t3" class=""><h1>S4 披露完备性核验</h1><div class="chip">skill名：<code>dd-disclosure-completeness-check</code></div>
+<p>来源：<code>D:\ICT\数据\12_Skills\S4_披露完备性核验_SKILL.md</code>（v1.1.0，2026-11-26 零悬空校验通过）。源文件更新后需同步本 skill。</p>
+<h3>运行前提</h3>
+<p>本 skill 假设 kg-mcp（图谱只读查询）、risk-mcp（数值计算）、std-mcp（条款库）三个 MCP 服务已接入。未接入时降级执行：仅基于用户提供的材料（文书、表格、图谱导出）完成同样的步骤与判定纪律，在结论开头声明"MCP 未接入，基于用户提供材料"，严禁编造 edge_id、locator 或条款号。</p>
+<h3>全局约定（尽调 Skill 库 v1.1，所有 skill 继承）</h3>
+<p><strong>依赖</strong>：kg-mcp、risk-mcp、std-mcp。Skill 一律不直接读原始文件、不做心算。</p>
+<p><strong>防幻觉四铁律</strong>：</p>
+<ol><li>违规结论 = 事实证据(locator) + 条款依据(clause_ref)，缺一降级"疑似待核"；</li><li>数值只能来自 risk-mcp 计算式或图谱 attrs；</li><li>kg-mcp 返回"待核/data_gap"的字段，输出原样声明"文书未载明"，禁止补全；</li><li>评测防幻觉 16 题判负即阻断发布。</li></ol>
+<p><strong>输出卡通用 schema</strong>（缺失任一强制字段的结论视为无效）：</p>
+<pre class="code">conclusion_card:
+  claim:        # 结论一句话
+  facts:        # [{edge_id, locator, source_file}]   ← kg-mcp.get_evidence
+  clauses:      # [clause_ref...]                       ← std-mcp
+  computation:  # 计算式与输入口径（含report_period）    ← risk-mcp
+  confidence:   # 高|中|待核（透传图谱置信，不得上调）
+  status:       # 认定|疑似待核|不认定</pre>
+<p><strong>统一话术表</strong>（fallback 输出必须使用标准措辞）：</p>
+<div class="table-wrap"><table><tr><th>场景</th><th>标准措辞</th></tr><tr><td>字段文书没有</td><td>文书未载明</td></tr><tr><td>USCC 未对齐</td><td>身份待工商核实（uscc=待核）</td></tr><tr><td>路径搜索无果</td><td>图谱范围内未发现关联路径（边界：max_depth=N，数据截至日 X）</td></tr><tr><td>披露证据不足</td><td>图谱证据内未见披露记录（不得升级为"确定未披露"）</td></tr><tr><td>基准数缺失致阈值不可算</td><td>基准数缺失（口径年报未入库），本检查项不可判定，不引用外部数据补算</td></tr></table></div>
+<p><strong>主流程编排</strong>：实体确认 → S1 → S3 → S2 → S4 → S5。单 skill 可独立调用。</p>
+<p><strong>交接契约</strong>：S2.edge_findings 与 S3.occupation_findings 的边集合（去重键=edge_id）→ 本 skill 的 fact_edges；本 skill 的 disclosure_gaps → S5 汇总。</p>
+<h3>trigger</h3>
+<ul><li>用户询问"X 哪些事项应披露未披露"；</li><li>尽调主流程第⑤步；S2/S3 的 disclosure_status=未披露 边自动流入。</li></ul>
+<h3>input_contract</h3>
+<div class="table-wrap"><table><tr><th>参数</th><th>必填</th><th>说明</th></tr><tr><td>target</td><td>是</td><td>上市公司标识</td></tr><tr><td>market</td><td>否</td><td>SSE/SZSE（决定交易所细则口径），默认按 stock_code 后缀推断并回显推断式</td></tr><tr><td>fact_edges</td><td>否</td><td>上游 skill 交接边集合，缺省时自行查询</td></tr></table></div>
+<h3>steps</h3>
+<ol><li>汇集"事实全集"：S2/S3 输出边 + <code>query_relations(rel_types=[guarantee, fund_occupation, litigation, related_txn, penalty])</code>。</li><li>对每条事实判定"是否属应披露重大事件"：SEC-2019#80-2-3（重大担保/涉诉/资金被占用）、SEC-2019#80-2-10。</li><li>比对 disclosure_status：未披露 → 进入"应披露未披露"清单；已披露 → 抽查披露内容要件是否齐全（LG-PROC#12：决议、对外担保总额、对控股子公司担保总额）。</li><li>交易所细则叠加：沪市 SSE-G1#6.2 担保专节 / SSE-LR-2026#4.1.3；深市 SZSE-G1 对应条款（经 std-mcp 按 market 取）。</li><li>定期报告口径核验：XPB-2025 定期/临时披露条款（#3-1/#23/#26/#42/#53）。</li><li>输出清单，每条带"应披露依据 + 未披露证据"。</li></ol>
+<h3>decision_table</h3>
+<div class="table-wrap"><table><tr><th>事实类型</th><th>重大性依据</th><th>披露要件依据</th><th>交易所叠加</th></tr><tr><td>对外担保</td><td>SEC-2019#80-2-3；LG-PROC#12</td><td>决议+总额+对子公司担保额</td><td>SSE-G1#6.2 / SZSE-G1</td></tr><tr><td>资金占用</td><td>SEC-2019#80-2-3</td><td>占用金额/形成原因/清偿计划</td><td>SSE-G5#2章</td></tr><tr><td>重大诉讼仲裁</td><td>SEC-2019#80-2-3</td><td>涉案金额/进展</td><td>SSE-LR-2026#4.1.3</td></tr><tr><td>行政处罚/监管措施</td><td>SEC-2019#80-2-10</td><td>决定主要内容</td><td>XPB-2025#23</td></tr><tr><td>关联交易</td><td>XPB-2025 定期报告条款</td><td>交易金额/定价依据</td><td>SSE-G5#4/#5</td></tr></table></div>
+<h3>output_template</h3>
+<pre class="code">disclosure_gaps:
+  - fact_edge_id, fact_type, should_disclose_basis: [clause_ref],
+    actual: 未披露|已披露但要件缺失(缺项列表), severity: 高|中
+scope_note: 核验对象=图谱内已建边；图谱外事项不在本次范围</pre>
+<h3>fallback</h3>
+<ul><li>披露文件不在资料清单 → 走统一话术"图谱证据内未见披露记录"，措辞不得升级为"确定未披露"；</li><li>market 推断失败 → 仅按证监会层面条款输出，交易所叠加标"待核"；</li><li>已豁免披露情形（如 SSE-G1#6.2 豁免条款）→ 命中即移出清单并在 excluded 中说明依据。</li></ul>
+<h3>示例（真实数据 · 海王生物案，对应评测锚 Q301 映射题）</h3>
+<pre class="code">input: target=深圳市海王生物工程股份有限公司（000078.SZ → 推断SZSE，回显推断式）
+执行: 占用事实边（method=证监会认定的其他方式）→ 映射 LG-PROC#5-6
+      重大性: SEC-2019#80-2-3 → 属应披露事项
+      比对: 定期报告披露要件 → XPB-2025#53（资金占用情况属2025修订新增强制披露项）
+输出: disclosure_gaps: [{fact_type: 资金占用, should_disclose_basis: [SEC-2019#80-2-3, XPB-2025#53],
+        actual: 未披露, severity: 高}]
+      confidence: 高    status: 认定</pre></section>
+<section id="t4" class=""><h1>S5 报告与评分</h1><div class="chip">skill名：<code>dd-report-scoring</code></div>
+<p>来源：<code>D:\ICT\数据\12_Skills\S5_报告生成与评分_SKILL.md</code>（v1.1.0，2026-11-26 零悬空校验通过）。源文件更新后需同步本 skill。</p>
+<h3>运行前提</h3>
+<p>本 skill 假设 kg-mcp（图谱只读查询）、risk-mcp（数值计算）、std-mcp（条款库）三个 MCP 服务已接入。未接入时降级执行：仅基于用户提供的材料与已完成的尽调结论汇总成报告，评分计算过程完整回显公式，在报告开头声明"MCP 未接入，基于用户提供材料"。</p>
+<h3>全局约定（尽调 Skill 库 v1.1，所有 skill 继承）</h3>
+<p><strong>依赖</strong>：kg-mcp、risk-mcp、std-mcp。Skill 一律不直接读原始文件、不做心算。</p>
+<p><strong>防幻觉四铁律</strong>：</p>
+<ol><li>违规结论 = 事实证据(locator) + 条款依据(clause_ref)，缺一降级"疑似待核"；</li><li>数值只能来自 risk-mcp 计算式或图谱 attrs；</li><li>kg-mcp 返回"待核/data_gap"的字段，输出原样声明"文书未载明"，禁止补全；</li><li>评测防幻觉 16 题判负即阻断发布。</li></ol>
+<p><strong>统一话术表</strong>（fallback 输出必须使用标准措辞）：</p>
+<div class="table-wrap"><table><tr><th>场景</th><th>标准措辞</th></tr><tr><td>字段文书没有</td><td>文书未载明</td></tr><tr><td>USCC 未对齐</td><td>身份待工商核实（uscc=待核）</td></tr><tr><td>路径搜索无果</td><td>图谱范围内未发现关联路径（边界：max_depth=N，数据截至日 X）</td></tr><tr><td>披露证据不足</td><td>图谱证据内未见披露记录（不得升级为"确定未披露"）</td></tr><tr><td>基准数缺失致阈值不可算</td><td>基准数缺失（口径年报未入库），本检查项不可判定，不引用外部数据补算</td></tr></table></div>
+<p><strong>主流程编排</strong>：实体确认 → S1 → S3 → S2 → S4 → S5（本 skill 为终点）。</p>
+<p><strong>交接契约</strong>：S2.edge_findings、S3.occupation_findings、S4.disclosure_gaps 全部流入本 skill 汇总（去重键=edge_id）。</p>
+<h3>trigger</h3>
+<ul><li>S1-S4 全部执行完毕后自动进入；或用户直接要求"出报告/打分"。</li></ul>
+<h3>input_contract</h3>
+<div class="table-wrap"><table><tr><th>参数</th><th>必填</th><th>默认</th><th>说明</th></tr><tr><td>s1..s4_outputs</td><td>是</td><td>—</td><td>前四技能结论卡集合（缺件则先补跑或声明范围）</td></tr><tr><td>weights</td><td>否</td><td>下表初始值</td><td>评分权重，标注"待银行口径校准"</td></tr><tr><td>red_line / yellow_line</td><td>否</td><td>70 / 40</td><td>分级阈值（结构阈值，走参数注入，正文不硬编码判定）</td></tr></table></div>
+<h3>steps</h3>
+<ol><li>汇总：圈层结构、逐边判定、占用合计、披露缺口 → 去重合并同一 edge_id 的多技能命中（去重键=edge_id）。</li><li>评分：<code>risk-mcp</code> 按 weights 计算 Score（0-100），按 red_line/yellow_line 分级 红/黄/绿。</li><li>生成五段式报告：结论摘要 → 担保圈结构图（引用可视化产物）→ 逐边判定表 → 条款依据附录 → data_gaps 声明。</li><li>溯源自检：逐条结论验证 locator+clause_ref+computation 三字段非空，缺失即降级"疑似待核"。</li><li>自评（可选）：导出问答对跑 <code>eval_score.py</code>，附分类型得分。</li></ol>
+<h3>decision_table（评分模型·初始权重，待校准）</h3>
+<div class="table-wrap"><table><tr><th>因子</th><th>默认权重</th><th>取值来源</th></tr><tr><td>圈层规模（涉及主体数）</td><td>20%</td><td>get_guarantee_circle 计数</td></tr><tr><td>违规担保敞口/净资产</td><td>30%</td><td>risk-mcp</td></tr><tr><td>程序违规边数</td><td>25%</td><td>S2 命中数</td></tr><tr><td>披露缺口边数</td><td>15%</td><td>S4 清单</td></tr><tr><td>处罚/诉讼既成事实</td><td>10%</td><td>penalty/litigation 边</td></tr></table></div>
+<h3>output_template</h3>
+<pre class="code">report:
+  summary: ≤200字，含等级与三大风险点
+  score: {total, by_factor, weights_version: "v1.1-initial", calibration: 未校准}
+  edge_table: [逐边：金额/条款/状态/证据链接]
+  appendix_clauses: [clause_ref → 条款文本（std-mcp 原样引用）]
+  data_gaps: [全部"文书未载明"事项汇总，禁止省略]</pre>
+<h3>fallback</h3>
+<ul><li>前序技能输出含"疑似待核" → 报告正文单列"待核事项"节，不得混入认定结论；</li><li>权重未经校准 → 报告首页强制标注"评分为初始口径，仅供排序参考"；</li><li>任一结论溯源自检失败 → 该条移出认定区，并记录失败原因（可评测）；</li><li>无 S2/S3 输入（仅问答场景）→ 退化为"图谱事实摘要"模式，不出 Score 分。</li></ul>
+<h3>示例（简化 · 凯瑞德案）</h3>
+<pre class="code">输入: S2.edge_findings（未披露担保多笔+决议缺失+无反担保）, S4.disclosure_gaps（年报漏披）
+评分: 圈层规模20%×高 + 敞口/净资产30%×高 + 程序违规25%×高 + 披露缺口15%×高 + 既成处罚10%×高
+      → risk-mcp: Score=82 > red_line(70) → 红色
+输出: summary: 凯瑞德构成典型伞形担保圈，未经审议+未披露+无反担保三重违规，红色预警
+      附: 逐边判定表（每边带 locator/clause_ref/computation）+ data_gaps 声明</pre></section>
+<div class="foot">智能尽调Agent竞赛 · 角色B交付物 · 正式版（2026-11-27，源自尽调skills文件包，旧v1.1已归档 _archive_v1.1/）· 配套：kg-mcp 8工具（33/33测试通过）/ risk-mcp / std-mcp · 图谱 v0.3.0-w9（102节点/160边/9案例）· 评测 301 题</div>
+</main></div>
+<script>
+document.querySelectorAll('.nav').forEach(function(b){b.addEventListener('click',function(){
+document.querySelectorAll('.nav').forEach(function(x){x.classList.remove('active')});
+document.querySelectorAll('section').forEach(function(x){x.classList.remove('show')});
+b.classList.add('active');document.getElementById(b.dataset.t).classList.add('show');
+window.scrollTo(0,0);});});
+</script></body></html>
